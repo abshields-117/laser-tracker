@@ -6,7 +6,8 @@ import { User, CheckCircle, Clock, FileText, Loader2, AlertTriangle, ChevronDown
 import ConsentViewer from './ConsentViewer';
 import { useRouter } from 'next/navigation';
 import PatientSearch from './PatientSearch';
-import { Users } from 'lucide-react';
+import { Users, AlertTriangle as OverdueIcon } from 'lucide-react';
+import OverdueTreatmentTab from './OverdueTreatmentTab';
 import { Patient, Treatment, MedicalHistory, MEDICAL_LABELS, formatDob } from '@/lib/types';
 
 type AuditPatient = Patient & { latestTreatment: Treatment | null };
@@ -18,7 +19,7 @@ export default function MedicalDirectorDashboard() {
   const [loading, setLoading] = useState(true);
   const [auditLoading, setAuditLoading] = useState(false);
   const [selectedIntake, setSelectedIntake] = useState<Patient | null>(null);
-  const [activeTab, setActiveTab] = useState<'pending' | 'audit' | 'all'>('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'audit' | 'all' | 'overdue'>('pending');
   const [consentViewer, setConsentViewer] = useState<{ patientName: string; patientId: string } | null>(null);
   const [approveMode, setApproveMode] = useState<{ id: string; withNote: boolean } | null>(null);
   const [approvalNote, setApprovalNote] = useState('');
@@ -163,7 +164,7 @@ export default function MedicalDirectorDashboard() {
       </div>
 
       {/* Tab Switcher */}
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-wrap">
         <button
           onClick={() => setActiveTab('pending')}
           className={`flex-1 py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all whitespace-nowrap ${activeTab === 'pending' ? 'bg-blue-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
@@ -184,6 +185,13 @@ export default function MedicalDirectorDashboard() {
         >
           <Users className="w-4 h-4" />
           All Patients
+        </button>
+        <button
+          onClick={() => setActiveTab('overdue')}
+          className={`flex-1 py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all whitespace-nowrap ${activeTab === 'overdue' ? 'bg-amber-500 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
+        >
+          <OverdueIcon className="w-4 h-4" />
+          Overdue
         </button>
       </div>
 
@@ -322,6 +330,11 @@ export default function MedicalDirectorDashboard() {
           </div>
         )}
       </div>
+      )}
+
+      {/* ===== OVERDUE TREATMENT TAB ===== */}
+      {activeTab === 'overdue' && (
+        <OverdueTreatmentTab />
       )}
 
       {/* ===== ALL PATIENTS TAB ===== */}
